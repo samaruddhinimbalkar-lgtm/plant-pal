@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as PlantsRouteImport } from './routes/plants'
 import { Route as ScheduleRouteImport } from './routes/schedule'
+import { Route as PlantsNewRouteImport } from './routes/plants.new'
+import { Route as PlantsPlantIdEditRouteImport } from './routes/plants.$plantId.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,38 +36,73 @@ const ScheduleRoute = ScheduleRouteImport.update({
   path: '/schedule',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlantsNewRoute = PlantsNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => PlantsRoute,
+} as any)
+const PlantsPlantIdEditRoute = PlantsPlantIdEditRouteImport.update({
+  id: '/$plantId/edit',
+  path: '/$plantId/edit',
+  getParentRoute: () => PlantsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/history': typeof HistoryRoute
-  '/plants': typeof PlantsRoute
+  '/plants': typeof PlantsRouteWithChildren
   '/schedule': typeof ScheduleRoute
+  '/plants/new': typeof PlantsNewRoute
+  '/plants/$plantId/edit': typeof PlantsPlantIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/history': typeof HistoryRoute
-  '/plants': typeof PlantsRoute
+  '/plants': typeof PlantsRouteWithChildren
   '/schedule': typeof ScheduleRoute
+  '/plants/new': typeof PlantsNewRoute
+  '/plants/$plantId/edit': typeof PlantsPlantIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/history': typeof HistoryRoute
-  '/plants': typeof PlantsRoute
+  '/plants': typeof PlantsRouteWithChildren
   '/schedule': typeof ScheduleRoute
+  '/plants/new': typeof PlantsNewRoute
+  '/plants/$plantId/edit': typeof PlantsPlantIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/history' | '/plants' | '/schedule'
+  fullPaths:
+    | '/'
+    | '/history'
+    | '/plants'
+    | '/schedule'
+    | '/plants/new'
+    | '/plants/$plantId/edit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/history' | '/plants' | '/schedule'
-  id: '__root__' | '/' | '/history' | '/plants' | '/schedule'
+  to:
+    | '/'
+    | '/history'
+    | '/plants'
+    | '/schedule'
+    | '/plants/new'
+    | '/plants/$plantId/edit'
+  id:
+    | '__root__'
+    | '/'
+    | '/history'
+    | '/plants'
+    | '/schedule'
+    | '/plants/new'
+    | '/plants/$plantId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HistoryRoute: typeof HistoryRoute
-  PlantsRoute: typeof PlantsRoute
+  PlantsRoute: typeof PlantsRouteWithChildren
   ScheduleRoute: typeof ScheduleRoute
 }
 
@@ -99,13 +136,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScheduleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/plants/new': {
+      id: '/plants/new'
+      path: '/new'
+      fullPath: '/plants/new'
+      preLoaderRoute: typeof PlantsNewRouteImport
+      parentRoute: typeof PlantsRoute
+    }
+    '/plants/$plantId/edit': {
+      id: '/plants/$plantId/edit'
+      path: '/$plantId/edit'
+      fullPath: '/plants/$plantId/edit'
+      preLoaderRoute: typeof PlantsPlantIdEditRouteImport
+      parentRoute: typeof PlantsRoute
+    }
   }
 }
+
+interface PlantsRouteChildren {
+  PlantsNewRoute: typeof PlantsNewRoute
+  PlantsPlantIdEditRoute: typeof PlantsPlantIdEditRoute
+}
+
+const PlantsRouteChildren: PlantsRouteChildren = {
+  PlantsNewRoute: PlantsNewRoute,
+  PlantsPlantIdEditRoute: PlantsPlantIdEditRoute,
+}
+
+const PlantsRouteWithChildren =
+  PlantsRoute._addFileChildren(PlantsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HistoryRoute: HistoryRoute,
-  PlantsRoute: PlantsRoute,
+  PlantsRoute: PlantsRouteWithChildren,
   ScheduleRoute: ScheduleRoute,
 }
 export const routeTree = rootRouteImport
