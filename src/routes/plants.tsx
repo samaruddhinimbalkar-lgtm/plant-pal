@@ -1,0 +1,22 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Clock3, Pencil, Search, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { PageHeader } from "@/components/app-shell";
+import { EmptyState } from "@/components/task-row";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { formatDate, plantDateTime, statusFor, usePlants } from "@/lib/plants";
+
+export const Route = createFileRoute("/plants")({
+  head: () => ({ meta: [
+    { title: "My Plants — Plant Watering Timer System" }, { name: "description", content: "Search, sort, edit, and manage saved plant records." },
+    { property: "og:title", content: "My Plants" }, { property: "og:description", content: "A clear collection of saved plants and watering details." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+  ]}), component: PlantsPage,
+});
+function PlantsPage() {
+  const { plants, deletePlant } = usePlants(); const [search, setSearch] = useState(""); const [sort, setSort] = useState("next");
+  const shown = useMemo(() => [...plants].filter((p) => `${p.name} ${p.type}`.toLowerCase().includes(search.toLowerCase())).sort((a,b) => sort === "name" ? a.name.localeCompare(b.name) : sort === "frequency" ? a.frequency-b.frequency : plantDateTime(a).getTime()-plantDateTime(b).getTime()), [plants, search, sort]);
+  return <><PageHeader title="My Plants" description="Search, sort and manage every plant in your collection." /><div className="mb-5 flex flex-col gap-3 sm:flex-row"><label className="relative flex-1"><Search className="absolute left-3 top-3 size-4 text-muted-foreground"/><Input className="h-10 rounded-xl bg-card pl-9" placeholder="Search plants" value={search} onChange={(e)=>setSearch(e.target.value)} /></label><select aria-label="Sort plants" className="h-10 rounded-xl border border-input bg-card px-3 text-sm" value={sort} onChange={(e)=>setSort(e.target.value)}><option value="next">Next watering</option><option value="name">Name A–Z</option><option value="frequency">Watering frequency</option></select></div>
+  {!shown.length ? <EmptyState title={plants.length ? "No plants found" : "No plants yet"} message={plants.length ? "Try a different search term." : "Add your first plant to begin tracking its watering schedule."}/> : <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{shown.map((plant)=><article key={plant.id} className="glass-card p-5"><div className="flex items-start justify-between"><div className="grid size-11 place-items-center rounded-xl bg-primary/15 text-xl text-primary">❧</div><span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">{statusFor(plant)}</span></div><h2 className="mt-4 font-display text-xl font-semibold">{plant.name}</h2><p className="text-sm text-muted-foreground">{plant.type}</p><dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4 text-xs"><div><dt className="text-muted-foreground">Frequency</dt><dd className="mt-1 font-medium">Every {plant.frequency} days</dd></div><div><dt className="text-muted-foreground">Next watering</dt><dd className="mt-1 font-medium">{formatDate(plant.nextDate)} · {plant.nextTime}</dd></div></dl><div className="mt-4 flex gap-2"><Button asChild variant="outline" size="sm" className="flex-1 rounded-lg"><Link to="/plants/$plantId/edit" params={{plantId: plant.id}}><Pencil/> Edit</Link></Button><Button variant="ghost" size="icon" className="text-destructive" onClick={()=>{if(window.confirm(`Delete ${plant.name}?`)) deletePlant(plant.id)}} aria-label={`Delete ${plant.name}`}><Trash2/></Button></div></article>)}</section>}</>;
+}

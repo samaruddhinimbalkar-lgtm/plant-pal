@@ -10,33 +10,100 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HistoryRouteImport } from './routes/history'
+import { Route as PlantsRouteImport } from './routes/plants'
+import { Route as ScheduleRouteImport } from './routes/schedule'
+import { Route as PlantsNewRouteImport } from './routes/plants.new'
+import { Route as PlantsPlantIdEditRouteImport } from './routes/plants.$plantId.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlantsRoute = PlantsRouteImport.update({
+  id: '/plants',
+  path: '/plants',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScheduleRoute = ScheduleRouteImport.update({
+  id: '/schedule',
+  path: '/schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlantsNewRoute = PlantsNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => PlantsRoute,
+} as any)
+const PlantsPlantIdEditRoute = PlantsPlantIdEditRouteImport.update({
+  id: '/$plantId/edit',
+  path: '/$plantId/edit',
+  getParentRoute: () => PlantsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/history': typeof HistoryRoute
+  '/plants': typeof PlantsRouteWithChildren
+  '/schedule': typeof ScheduleRoute
+  '/plants/new': typeof PlantsNewRoute
+  '/plants/$plantId/edit': typeof PlantsPlantIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/history': typeof HistoryRoute
+  '/plants': typeof PlantsRouteWithChildren
+  '/schedule': typeof ScheduleRoute
+  '/plants/new': typeof PlantsNewRoute
+  '/plants/$plantId/edit': typeof PlantsPlantIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/history': typeof HistoryRoute
+  '/plants': typeof PlantsRouteWithChildren
+  '/schedule': typeof ScheduleRoute
+  '/plants/new': typeof PlantsNewRoute
+  '/plants/$plantId/edit': typeof PlantsPlantIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/history'
+    | '/plants'
+    | '/schedule'
+    | '/plants/new'
+    | '/plants/$plantId/edit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/history'
+    | '/plants'
+    | '/schedule'
+    | '/plants/new'
+    | '/plants/$plantId/edit'
+  id:
+    | '__root__'
+    | '/'
+    | '/history'
+    | '/plants'
+    | '/schedule'
+    | '/plants/new'
+    | '/plants/$plantId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HistoryRoute: typeof HistoryRoute
+  PlantsRoute: typeof PlantsRouteWithChildren
+  ScheduleRoute: typeof ScheduleRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +115,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plants': {
+      id: '/plants'
+      path: '/plants'
+      fullPath: '/plants'
+      preLoaderRoute: typeof PlantsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schedule': {
+      id: '/schedule'
+      path: '/schedule'
+      fullPath: '/schedule'
+      preLoaderRoute: typeof ScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plants/new': {
+      id: '/plants/new'
+      path: '/new'
+      fullPath: '/plants/new'
+      preLoaderRoute: typeof PlantsNewRouteImport
+      parentRoute: typeof PlantsRoute
+    }
+    '/plants/$plantId/edit': {
+      id: '/plants/$plantId/edit'
+      path: '/$plantId/edit'
+      fullPath: '/plants/$plantId/edit'
+      preLoaderRoute: typeof PlantsPlantIdEditRouteImport
+      parentRoute: typeof PlantsRoute
+    }
   }
 }
 
+interface PlantsRouteChildren {
+  PlantsNewRoute: typeof PlantsNewRoute
+  PlantsPlantIdEditRoute: typeof PlantsPlantIdEditRoute
+}
+
+const PlantsRouteChildren: PlantsRouteChildren = {
+  PlantsNewRoute: PlantsNewRoute,
+  PlantsPlantIdEditRoute: PlantsPlantIdEditRoute,
+}
+
+const PlantsRouteWithChildren =
+  PlantsRoute._addFileChildren(PlantsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HistoryRoute: HistoryRoute,
+  PlantsRoute: PlantsRouteWithChildren,
+  ScheduleRoute: ScheduleRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
