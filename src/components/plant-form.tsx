@@ -12,7 +12,7 @@ const empty: PlantInput = { name: "", type: "", frequency: 7, nextDate: "", next
 
 const selectClass = "h-9 rounded-md border border-input bg-transparent px-2 text-sm shadow-xs";
 
-export function PlantForm({ initial = empty, onSave }: { initial?: PlantInput; onSave: (plant: PlantInput) => void }) {
+export function PlantForm({ initial = empty, onSave, submitLabel = "Save Plant" }: { initial?: PlantInput; onSave: (plant: PlantInput) => void; submitLabel?: string }) {
   const [form, setForm] = useState(initial);
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -51,7 +51,7 @@ export function PlantForm({ initial = empty, onSave }: { initial?: PlantInput; o
       {error && <p role="alert" className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
       <div className="mt-7 flex justify-end gap-3">
         <Button type="button" variant="ghost" onClick={cancel}>Cancel</Button>
-        <Button type="submit" className="rounded-xl"><Save /> Save Plant</Button>
+        <Button type="submit" className="rounded-xl"><Save /> {submitLabel}</Button>
       </div>
     </form>
   );
