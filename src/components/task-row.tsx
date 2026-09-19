@@ -1,12 +1,12 @@
 import { Droplets } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatDate, statusFor, type Plant } from "@/lib/plants";
+import { formatDate, formatTime, statusFor, type Plant } from "@/lib/plants";
 
 export function TaskRow({ plant, onWater }: { plant: Plant; onWater?: () => void }) {
   const status = statusFor(plant);
   return <div className="flex flex-wrap items-center gap-3 rounded-xl bg-card/70 p-3 ring-1 ring-border">
     <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/15 text-primary"><Droplets className="size-4" /></div>
-    <div className="min-w-40 flex-1"><p className="truncate text-sm font-semibold">{plant.name}</p><p className="text-xs text-muted-foreground">{formatDate(plant.nextDate)} · {plant.nextTime}</p></div>
+    <div className="min-w-40 flex-1"><p className="truncate text-sm font-semibold">{plant.name}</p><p className="text-xs text-muted-foreground">{formatDate(plant.nextDate)} · {formatTime(plant.nextTime)}</p></div>
     <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${status === "Scheduled" ? "bg-secondary text-secondary-foreground" : "bg-warning/15 text-warning"}`}>{status}</span>
     {onWater && <Button size="sm" variant="outline" className="rounded-lg" onClick={onWater}><Droplets /> Mark as Watered</Button>}
   </div>;

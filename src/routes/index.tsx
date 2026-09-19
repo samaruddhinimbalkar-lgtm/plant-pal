@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, Clock3, Leaf, ListChecks } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { EmptyState, TaskRow } from "@/components/task-row";
-import { isToday, sortedPlants, usePlants } from "@/lib/plants";
+import { formatTime, isToday, sortedPlants, usePlants } from "@/lib/plants";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -22,7 +22,7 @@ function Dashboard() {
   const stats = [
     { label: "Total plants", value: plants.length, note: "saved plant records", icon: Leaf },
     { label: "Need watering today", value: today, note: today === 1 ? "task due today" : "tasks due today", icon: ListChecks },
-    { label: "Next watering", value: next?.nextTime ?? "—", note: next?.name ?? "No task scheduled", icon: Clock3 },
+    { label: "Next watering", value: next ? formatTime(next.nextTime) : "—", note: next?.name ?? "No task scheduled", icon: Clock3 },
     { label: "Upcoming tasks", value: queue.length, note: "in priority order", icon: CalendarDays },
   ];
   return <><PageHeader title="Good morning, garden" description={today ? `${today} ${today === 1 ? "plant needs" : "plants need"} your attention today.` : "Everything is on schedule."} />
