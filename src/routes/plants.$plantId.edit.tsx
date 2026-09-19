@@ -1,0 +1,6 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { PageHeader } from "@/components/app-shell";
+import { PlantForm } from "@/components/plant-form";
+import { EmptyState } from "@/components/task-row";
+import { usePlants } from "@/lib/plants";
+export const Route=createFileRoute("/plants/$plantId/edit")({head:()=>({meta:[{title:"Edit Plant — Plant Watering Timer System"},{name:"description",content:"Update a saved plant and its watering schedule."},{property:"og:title",content:"Edit Plant"},{property:"og:description",content:"Update plant details and watering frequency."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"}]}),component:EditPlant});function EditPlant(){const {plantId}=Route.useParams();const {plants,updatePlant}=usePlants();const plant=plants.find(p=>p.id===plantId);return <><PageHeader title="Edit Plant" description="Update this plant’s details and next watering task." action={false}/>{plant?<PlantForm initial={{name:plant.name,type:plant.type,frequency:plant.frequency,nextDate:plant.nextDate,nextTime:plant.nextTime}} onSave={(value)=>updatePlant(plantId,value)}/>:<EmptyState title="Plant not found" message="This plant may have been removed."/>}</>}
