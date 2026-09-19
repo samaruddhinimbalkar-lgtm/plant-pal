@@ -1,24 +1,32 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CalendarDays, Clock3, Leaf, ListChecks } from "lucide-react";
+import { PageHeader } from "@/components/app-shell";
+import { EmptyState, TaskRow } from "@/components/task-row";
+import { isToday, sortedPlants, usePlants } from "@/lib/plants";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({ meta: [
+    { title: "Dashboard — Plant Watering Timer System" },
+    { name: "description", content: "See plants, watering tasks, and the next scheduled watering at a glance." },
+    { property: "og:title", content: "Plant Watering Dashboard" },
+    { property: "og:description", content: "Manage plant watering tasks from a clear, beginner-friendly dashboard." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+  ]}), component: Dashboard,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+function Dashboard() {
+  const { plants } = usePlants();
+  const queue = sortedPlants(plants);
+  const today = plants.filter((plant) => isToday(plant.nextDate)).length;
+  const next = queue[0];
+  const stats = [
+    { label: "Total plants", value: plants.length, note: "saved plant records", icon: Leaf },
+    { label: "Need watering today", value: today, note: today === 1 ? "task due today" : "tasks due today", icon: ListChecks },
+    { label: "Next watering", value: next?.nextTime ?? "—", note: next?.name ?? "No task scheduled", icon: Clock3 },
+    { label: "Upcoming tasks", value: queue.length, note: "in priority order", icon: CalendarDays },
+  ];
+  return <><PageHeader title="Good morning, garden" description={today ? `${today} ${today === 1 ? "plant needs" : "plants need"} your attention today.` : "Everything is on schedule."} />
+    <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{stats.map(({ label, value, note, icon: Icon }) => <article key={label} className="glass-card snap-in p-4"><div className="flex items-center justify-between"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p><Icon className="size-4 text-primary" /></div><p className="mt-3 font-display text-3xl font-semibold leading-none">{value}</p><p className="mt-2 truncate text-xs text-muted-foreground">{note}</p></article>)}</section>
+    <section className="glass-card mt-5 p-5"><div className="mb-4 flex items-center justify-between"><h2 className="font-display text-xl font-semibold">Upcoming Watering</h2><Link to="/schedule" className="text-xs font-semibold text-primary hover:underline">View schedule</Link></div>{queue.length ? <div className="space-y-2">{queue.slice(0, 5).map((plant) => <TaskRow key={plant.id} plant={plant} />)}</div> : <EmptyState title="Your garden is ready" message="Add your first plant to start building a watering schedule." />}</section>
+  </>;
 }
