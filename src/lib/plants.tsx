@@ -83,6 +83,13 @@ export const sortedPlants = (plants: Plant[]) => [...plants].sort((a, b) => plan
 export const isToday = (date: string) => date === dateKey(0);
 export const isTomorrow = (date: string) => date === dateKey(1);
 export const formatDate = (date: string) => new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${date}T12:00:00`));
+export const formatTime = (time: string) => {
+  const [h = "0", m = "00"] = time.split(":");
+  const hour = Number(h);
+  const suffix = hour < 12 ? "AM" : "PM";
+  const hour12 = hour % 12 || 12;
+  return `${String(hour12).padStart(2, "0")}:${m} ${suffix}`;
+};
 export const statusFor = (plant: Plant) => {
   const now = new Date();
   const due = plantDateTime(plant);
