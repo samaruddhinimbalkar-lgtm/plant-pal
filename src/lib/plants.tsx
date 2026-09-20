@@ -86,7 +86,10 @@ export function usePlants() {
 }
 
 export const plantDateTime = (plant: Plant) => new Date(`${plant.nextDate}T${plant.nextTime}:00`);
+// Priority queue: plants are ordered so the earliest next watering
+// date/time is always dequeued (displayed) first.
 export const sortedPlants = (plants: Plant[]) => [...plants].sort((a, b) => plantDateTime(a).getTime() - plantDateTime(b).getTime());
+export const wateringQueue = sortedPlants;
 export const isToday = (date: string) => date === dateKey(0);
 export const isTomorrow = (date: string) => date === dateKey(1);
 export const formatDate = (date: string) => new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${date}T12:00:00`));
