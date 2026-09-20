@@ -1,4 +1,3 @@
-<GuardMode />
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Bell,
@@ -6,7 +5,6 @@ import {
   CalendarDays,
   Check,
   Clock3,
-  Droplets,
   Flame,
   Leaf,
   Lightbulb,
@@ -16,7 +14,6 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { EmptyState, TaskRow } from "@/components/task-row";
-import { GardenMode } from "@/components/garden-mode";
 import {
   formatTime,
   isToday,
@@ -357,9 +354,8 @@ function Dashboard() {
         </div>
       </section>
 
-      {/* Reminder controls */}    
-      {/* FDS Concepts */}
-      <section className="glass-card mt-5 p-5"></section>
+      {/* Reminder controls */}
+      <section className="glass-card mt-5 p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
