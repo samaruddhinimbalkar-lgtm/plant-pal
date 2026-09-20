@@ -1,4 +1,4 @@
-<GardenMode />
+<GuardMode />
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Bell,
@@ -359,8 +359,7 @@ function Dashboard() {
 
       {/* Reminder controls */}    
       {/* FDS Concepts */}
-      <section className="glass-card mt-5 p-5">
-        <section className="glass-card mt-5 p-5">
+      <section className="glass-card mt-5 p-5"></section>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
