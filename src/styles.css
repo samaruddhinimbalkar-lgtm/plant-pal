@@ -3,12 +3,340 @@
 @import "tw-animate-css";
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px); --radius-md: calc(var(--radius) - 2px); --radius-lg: var(--radius); --radius-xl: calc(var(--radius) + 4px); --radius-2xl: calc(var(--radius) + 8px);
-  --color-background: var(--background); --color-foreground: var(--foreground); --color-card: var(--card); --color-card-foreground: var(--card-foreground); --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground); --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground); --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground); --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground); --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground); --color-destructive: var(--destructive); --color-destructive-foreground: var(--destructive-foreground); --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring); --color-warning: var(--warning);
-  --font-display: "Fraunces", serif; --font-body: "Work Sans", sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-warning: var(--warning);
+
+  --font-display: "Fraunces", serif;
+  --font-body: "Work Sans", sans-serif;
 }
-:root { --radius:.75rem; --background:oklch(.96 .012 145); --foreground:oklch(.31 .035 145); --card:oklch(1 0 0); --card-foreground:var(--foreground); --popover:oklch(1 0 0); --popover-foreground:var(--foreground); --primary:oklch(.52 .105 146); --primary-foreground:oklch(.99 0 0); --secondary:oklch(.92 .025 145); --secondary-foreground:oklch(.4 .07 146); --muted:oklch(.93 .012 145); --muted-foreground:oklch(.5 .025 145); --accent:oklch(.9 .04 145); --accent-foreground:var(--foreground); --destructive:oklch(.58 .2 28); --destructive-foreground:oklch(.99 0 0); --border:oklch(.86 .025 145); --input:oklch(.84 .025 145); --ring:var(--primary); --warning:oklch(.56 .13 75); }
-@layer base { * { border-color:var(--color-border); } body { margin:0; background:var(--color-background); color:var(--color-foreground); } button,input,select { letter-spacing:0; } }
-@utility glass-card { border-radius:1rem; background:color-mix(in oklab,var(--card) 58%,transparent); box-shadow:0 12px 34px -26px color-mix(in oklab,var(--foreground) 35%,transparent); border:1px solid color-mix(in oklab,var(--border) 70%,transparent); backdrop-filter:blur(16px); }
-.ambient-left,.ambient-right{position:absolute;border-radius:9999px;filter:blur(60px)}.ambient-left{left:-6rem;top:2rem;width:18rem;height:18rem;background:color-mix(in oklab,var(--primary) 15%,transparent)}.ambient-right{right:-4rem;top:10rem;width:20rem;height:20rem;background:color-mix(in oklab,var(--card) 65%,transparent)}
-@media(prefers-reduced-motion:no-preference){.snap-in{animation:snap-in .35s cubic-bezier(.2,.7,.2,1) both}@keyframes snap-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+
+:root {
+  --radius: 0.9rem;
+
+  --background: oklch(0.965 0.018 145);
+  --foreground: oklch(0.28 0.035 145);
+
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+
+  --primary: oklch(0.49 0.115 146);
+  --primary-foreground: oklch(0.99 0 0);
+
+  --secondary: oklch(0.92 0.035 145);
+  --secondary-foreground: oklch(0.36 0.075 146);
+
+  --muted: oklch(0.935 0.018 145);
+  --muted-foreground: oklch(0.49 0.03 145);
+
+  --accent: oklch(0.9 0.055 145);
+  --accent-foreground: var(--foreground);
+
+  --destructive: oklch(0.58 0.2 28);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --border: oklch(0.85 0.03 145);
+  --input: oklch(0.83 0.03 145);
+  --ring: var(--primary);
+
+  --warning: oklch(0.56 0.13 75);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(
+        circle at 0% 0%,
+        color-mix(in oklab, var(--primary) 9%, transparent),
+        transparent 32%
+      ),
+      radial-gradient(
+        circle at 100% 20%,
+        color-mix(in oklab, var(--primary) 7%, transparent),
+        transparent 30%
+      ),
+      var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    letter-spacing: 0;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 20%, transparent);
+    color: var(--foreground);
+  }
+}
+
+/* -------------------------------------------------
+   Plant Pal glass cards
+------------------------------------------------- */
+
+@utility glass-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.15rem;
+
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in oklab, var(--card) 82%, transparent),
+      color-mix(in oklab, var(--card) 58%, transparent)
+    );
+
+  border: 1px solid
+    color-mix(in oklab, var(--border) 72%, transparent);
+
+  box-shadow:
+    0 18px 45px -34px
+      color-mix(in oklab, var(--foreground) 42%, transparent),
+    inset 0 1px 0
+      color-mix(in oklab, white 65%, transparent);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+@media (hover: hover) {
+  .glass-card:hover {
+    border-color:
+      color-mix(in oklab, var(--primary) 24%, var(--border));
+
+    box-shadow:
+      0 22px 55px -38px
+        color-mix(in oklab, var(--primary) 35%, transparent),
+      inset 0 1px 0
+        color-mix(in oklab, white 70%, transparent);
+  }
+}
+
+/* -------------------------------------------------
+   Ambient botanical background
+------------------------------------------------- */
+
+.ambient-left,
+.ambient-right {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(70px);
+  opacity: 0.65;
+}
+
+.ambient-left {
+  left: -7rem;
+  top: 1rem;
+  width: 20rem;
+  height: 20rem;
+  background: color-mix(in oklab, var(--primary) 13%, transparent);
+}
+
+.ambient-right {
+  right: -5rem;
+  top: 9rem;
+  width: 22rem;
+  height: 22rem;
+  background: color-mix(in oklab, var(--card) 70%, transparent);
+}
+
+/* -------------------------------------------------
+   Dashboard cards
+------------------------------------------------- */
+
+main .glass-card {
+  isolation: isolate;
+}
+
+main .glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at top right,
+      color-mix(in oklab, var(--primary) 6%, transparent),
+      transparent 32%
+    );
+  opacity: 0.8;
+}
+
+/* -------------------------------------------------
+   Buttons
+------------------------------------------------- */
+
+button,
+a {
+  transition:
+    transform 160ms ease,
+    opacity 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+button:hover,
+a:hover {
+  transition-duration: 120ms;
+}
+
+button:active,
+a:active {
+  transform: scale(0.98);
+}
+
+/* -------------------------------------------------
+   Inputs / selects
+------------------------------------------------- */
+
+input,
+select,
+textarea {
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: color-mix(in oklab, var(--primary) 55%, var(--border));
+  box-shadow:
+    0 0 0 3px
+      color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+/* -------------------------------------------------
+   Small dashboard information blocks
+------------------------------------------------- */
+
+.ring-1 {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+/* -------------------------------------------------
+   Entry animation
+------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .snap-in {
+    animation: snap-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .snap-in:nth-child(2) {
+    animation-delay: 45ms;
+  }
+
+  .snap-in:nth-child(3) {
+    animation-delay: 90ms;
+  }
+
+  .snap-in:nth-child(4) {
+    animation-delay: 135ms;
+  }
+
+  @keyframes snap-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+/* -------------------------------------------------
+   Mobile polish
+------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .glass-card {
+    border-radius: 1rem;
+  }
+
+  .ambient-left {
+    width: 14rem;
+    height: 14rem;
+  }
+
+  .ambient-right {
+    width: 15rem;
+    height: 15rem;
+  }
+}
+
+/* -------------------------------------------------
+   Accessibility
+------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
