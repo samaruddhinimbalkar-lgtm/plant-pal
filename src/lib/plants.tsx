@@ -13,11 +13,16 @@ type PlantStore = {
   markWatered: (id: string) => void;
 };
 
+// Local calendar date as YYYY-MM-DD (never converted to UTC, so a plant
+// can't drift onto the wrong day).
+export const localDateKey = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
 const dateKey = (offset: number) => {
   const date = new Date();
   date.setHours(12, 0, 0, 0);
   date.setDate(date.getDate() + offset);
-  return date.toISOString().slice(0, 10);
+  return localDateKey(date);
 };
 
 const starterPlants: Plant[] = [
