@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type Plant = { id: string; name: string; type: string; frequency: number; nextDate: string; nextTime: string };
-export type HistoryRecord = { id: string; plantName: string; date: string; time: string; action: "Watered" };
+export type HistoryRecord = { id: string; plantName: string; plantType?: string; date: string; time: string; action: "Watered" };
 export type PlantInput = Omit<Plant, "id">;
 
 type PlantStore = {
@@ -54,18 +54,25 @@ export function PlantProvider({ children }: { children: ReactNode }) {
     addPlant: (plant) => setPlants((current) => [...current, { ...plant, id: crypto.randomUUID() }]),
     updatePlant: (id, plant) => setPlants((current) => current.map((item) => item.id === id ? { ...plant, id } : item)),
     deletePlant: (id) => setPlants((current) => current.filter((item) => item.id !== id)),
+    // Dequeue the completed task from the priority queue, then re-insert it
+    // with a new priority (watered date + frequency), keeping its time.
     markWatered: (id) => {
       const plant = plants.find((item) => item.id === id);
       if (!plant) return;
       const now = new Date();
-      const next = new Date(`${plant.nextDate}T12:00:00`);
+      const next = new Date();
+      next.setHours(12, 0, 0, 0);
       next.setDate(next.getDate() + plant.frequency);
       setHistory((current) => [{
-        id: crypto.randomUUID(), plantName: plant.name,
+        id: crypto.randomUUID(), plantName: plant.name, plantType: plant.type,
         date: now.toISOString().slice(0, 10),
         time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }), action: "Watered",
       }, ...current]);
-      setPlants((current) => current.map((item) => item.id === id ? { ...item, nextDate: next.toISOString().slice(0, 10) } : item));
+      setPlants((current) => {
+        const remaining = current.filter((item) => item.id !== id);
+        const updated = { ...plant, nextDate: next.toISOString().slice(0, 10) };
+        return [...remaining, updated];
+      });
     },
   }), [plants, history]);
 
@@ -79,7 +86,10 @@ export function usePlants() {
 }
 
 export const plantDateTime = (plant: Plant) => new Date(`${plant.nextDate}T${plant.nextTime}:00`);
+// Priority queue: plants are ordered so the earliest next watering
+// date/time is always dequeued (displayed) first.
 export const sortedPlants = (plants: Plant[]) => [...plants].sort((a, b) => plantDateTime(a).getTime() - plantDateTime(b).getTime());
+export const wateringQueue = sortedPlants;
 export const isToday = (date: string) => date === dateKey(0);
 export const isTomorrow = (date: string) => date === dateKey(1);
 export const formatDate = (date: string) => new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${date}T12:00:00`));
