@@ -7,6 +7,7 @@ import {
   Pencil,
   Search,
   Trash2,
+  Sprout,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "@/components/app-shell";
@@ -17,7 +18,6 @@ import {
   formatDate,
   formatTime,
   plantDateTime,
-  statusFor,
   usePlants,
   type Plant,
 } from "@/lib/plants";
@@ -137,6 +137,73 @@ function getCountdown(plant: Plant, now: Date) {
   return `${minutes}m remaining`;
 }
 
+/*
+ * Simple schedule-based Plant Health Score.
+ *
+ * This is NOT an AI or biological diagnosis.
+ * It only represents how close the plant is to its
+ * scheduled watering time.
+ */
+function getHealthScore(plant: Plant, now: Date) {
+  const due = plantDateTime(plant);
+  const difference = due.getTime() - now.getTime();
+
+  const oneDay = 24 * 60 * 60 * 1000;
+
+  // Future watering
+  if (difference > oneDay) {
+    return {
+      score: 95,
+      label: "Healthy",
+      className: "text-primary",
+      barClassName: "bg-primary",
+    };
+  }
+
+  // Tomorrow / less than one day away
+  if (difference > 0) {
+    return {
+      score: 85,
+      label: "Healthy",
+      className: "text-primary",
+      barClassName: "bg-primary",
+    };
+  }
+
+  // Due now
+  if (difference >= -60 * 60 * 1000) {
+    return {
+      score: 75,
+      label: "Needs Attention",
+      className: "text-amber-600",
+      barClassName: "bg-amber-500",
+    };
+  }
+
+  // Overdue
+  const overdueDays = Math.floor(
+    Math.abs(difference) / oneDay
+  );
+
+  const score = Math.max(
+    35,
+    70 - overdueDays * 10
+  );
+
+  return {
+    score,
+    label: score >= 60 ? "Needs Attention" : "At Risk",
+    className:
+      score >= 60
+        ? "text-amber-600"
+        : "text-destructive",
+    barClassName:
+      score >= 60
+        ? "bg-amber-500"
+        : "bg-destructive",
+  };
+}
+
 function PlantsPage() {
   const { plants, deletePlant } = usePlants();
 
@@ -147,7 +214,7 @@ function PlantsPage() {
 
   const [now, setNow] = useState(() => new Date());
 
-  // Refresh countdown every minute.
+  // Refresh countdown and health score every minute.
   useEffect(() => {
     const timer = window.setInterval(() => {
       setNow(new Date());
@@ -251,6 +318,7 @@ function PlantsPage() {
           {shown.map((plant) => {
             const urgency = getUrgency(plant);
             const UrgencyIcon = urgency.icon;
+            const health = getHealthScore(plant, now);
 
             return (
               <article
@@ -294,6 +362,40 @@ function PlantsPage() {
 
                   <p className="mt-1 text-sm font-semibold">
                     {getCountdown(plant, now)}
+                  </p>
+                </div>
+
+                {/* Plant health score */}
+                <div className="mt-3 rounded-xl bg-card/70 p-3 ring-1 ring-border">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Sprout className="size-4 text-primary" />
+
+                      <span className="text-xs font-medium text-muted-foreground">
+                        Plant Health
+                      </span>
+                    </div>
+
+                    <span
+                      className={`text-sm font-bold ${health.className}`}
+                    >
+                      {health.score}%
+                    </span>
+                  </div>
+
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${health.barClassName}`}
+                      style={{
+                        width: `${health.score}%`,
+                      }}
+                    />
+                  </div>
+
+                  <p
+                    className={`mt-2 text-xs font-medium ${health.className}`}
+                  >
+                    {health.label}
                   </p>
                 </div>
 
