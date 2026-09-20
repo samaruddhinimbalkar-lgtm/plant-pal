@@ -5,7 +5,10 @@ import {
   CalendarDays,
   Check,
   Clock3,
+  Droplets,
+  Flame,
   Leaf,
+  Lightbulb,
   ListChecks,
   Volume2,
   VolumeX,
@@ -26,7 +29,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "See plants, watering tasks, and the next scheduled watering at a glance.",
+          "See plants, watering tasks, garden insights, and watering progress at a glance.",
       },
       {
         property: "og:title",
@@ -74,9 +77,50 @@ const concepts = [
   },
 ];
 
+function getLocalDateKey(date: Date) {
+  return `${date.getFullYear()}-${String(
+    date.getMonth() + 1
+  ).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function getPreviousDateKey(date: Date) {
+  const previous = new Date(date);
+  previous.setDate(previous.getDate() - 1);
+  return getLocalDateKey(previous);
+}
+
+function getWateringStreak(
+  history: {
+    date: string;
+  }[]
+) {
+  if (!history.length) return 0;
+
+  const uniqueDates = new Set(
+    history.map((record) => record.date)
+  );
+
+  const today = new Date();
+  let streak = 0;
+  let currentDate = getLocalDateKey(today);
+
+  while (uniqueDates.has(currentDate)) {
+    streak += 1;
+
+    const current = new Date(
+      `${currentDate}T12:00:00`
+    );
+
+    currentDate = getPreviousDateKey(current);
+  }
+
+  return streak;
+}
+
 function Dashboard() {
   const {
     plants,
+    history,
     remindersEnabled,
     voiceRemindersEnabled,
     enableReminders,
@@ -88,6 +132,19 @@ function Dashboard() {
   const today = plants.filter((plant) =>
     isToday(plant.nextDate)
   ).length;
+
+  const now = new Date();
+
+  const overdue = plants.filter(
+    (plant) =>
+      new Date(
+        `${plant.nextDate}T${plant.nextTime}:00`
+      ).getTime() < now.getTime()
+  ).length;
+
+  const completedWaterings = history.length;
+
+  const wateringStreak = getWateringStreak(history);
 
   const next = queue[0];
 
@@ -127,6 +184,23 @@ function Dashboard() {
     await enableReminders();
   };
 
+  let gardenTip =
+    "Add your first plant to start building your garden.";
+
+  if (plants.length > 0 && overdue > 0) {
+    gardenTip =
+      "Some plants are overdue. Check the schedule and water them when needed.";
+  } else if (plants.length > 0 && today > 0) {
+    gardenTip =
+      "You have plants due today. Keep your watering routine consistent.";
+  } else if (plants.length > 0 && wateringStreak >= 3) {
+    gardenTip =
+      "Great consistency! Your watering routine is on a good streak.";
+  } else if (plants.length > 0) {
+    gardenTip =
+      "Everything is on schedule. Keep checking your upcoming tasks.";
+  }
+
   return (
     <>
       <PageHeader
@@ -140,6 +214,7 @@ function Dashboard() {
         }
       />
 
+      {/* Main statistics */}
       <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {stats.map(
           ({ label, value, note, icon: Icon }) => (
@@ -165,6 +240,119 @@ function Dashboard() {
             </article>
           )
         )}
+      </section>
+
+      {/* Garden Insights */}
+      <section className="mt-5 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <article className="glass-card p-5">
+          <div className="flex items-center gap-2">
+            <Leaf className="size-5 text-primary" />
+
+            <h2 className="font-display text-xl font-semibold">
+              Garden Insights
+            </h2>
+          </div>
+
+          <p className="mt-1 text-sm text-muted-foreground">
+            A quick summary of your garden activity.
+          </p>
+
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-xl bg-card/70 p-3 ring-1 ring-border">
+              <p className="text-xs text-muted-foreground">
+                Plants
+              </p>
+
+              <p className="mt-1 text-2xl font-semibold">
+                {plants.length}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-card/70 p-3 ring-1 ring-border">
+              <p className="text-xs text-muted-foreground">
+                Due today
+              </p>
+
+              <p className="mt-1 text-2xl font-semibold">
+                {today}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-card/70 p-3 ring-1 ring-border">
+              <p className="text-xs text-muted-foreground">
+                Overdue
+              </p>
+
+              <p className="mt-1 text-2xl font-semibold">
+                {overdue}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-card/70 p-3 ring-1 ring-border">
+              <p className="text-xs text-muted-foreground">
+                Watered
+              </p>
+
+              <p className="mt-1 text-2xl font-semibold">
+                {completedWaterings}
+              </p>
+            </div>
+          </div>
+        </article>
+
+        {/* Watering Streak */}
+        <article className="glass-card p-5">
+          <div className="flex items-center gap-2">
+            <Flame className="size-5 text-primary" />
+
+            <h2 className="font-display text-xl font-semibold">
+              Watering Streak
+            </h2>
+          </div>
+
+          <div className="mt-4 flex items-center gap-4">
+            <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary/10">
+              <Flame className="size-8 text-primary" />
+            </div>
+
+            <div>
+              <p className="font-display text-3xl font-semibold">
+                {wateringStreak}
+              </p>
+
+              <p className="text-sm text-muted-foreground">
+                consecutive watering{" "}
+                {wateringStreak === 1
+                  ? "day"
+                  : "days"}
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+            The streak is calculated from your actual
+            watering history.
+          </p>
+        </article>
+      </section>
+
+      {/* Garden Tip */}
+      <section className="glass-card mt-4 p-5">
+        <div className="flex gap-3">
+          <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10">
+            <Lightbulb className="size-5 text-primary" />
+          </div>
+
+          <div>
+            <h2 className="font-display text-lg font-semibold">
+              Garden Tip
+            </h2>
+
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              {gardenTip}
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Reminder controls */}
@@ -267,6 +455,7 @@ function Dashboard() {
         </p>
       </section>
 
+      {/* Upcoming Watering */}
       <section className="glass-card mt-5 p-5">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-display text-xl font-semibold">
@@ -300,6 +489,7 @@ function Dashboard() {
         )}
       </section>
 
+      {/* FDS Concepts */}
       <section className="glass-card mt-5 p-5">
         <h2 className="font-display text-xl font-semibold">
           FDS Concepts Used
