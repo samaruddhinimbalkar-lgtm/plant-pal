@@ -14,6 +14,15 @@ export const Route = createFileRoute("/")({
   ]}), component: Dashboard,
 });
 
+const concepts = [
+  { name: "Array / Vector", note: "Stores all plant records." },
+  { name: "Searching", note: "Finds plants by name or type." },
+  { name: "Sorting", note: "Arranges plants by name or next watering time." },
+  { name: "Queue", note: "Organizes watering tasks in scheduled order." },
+  { name: "Priority Queue", note: "Gives the earliest watering task the highest priority." },
+  { name: "Stack", note: "Stores watering history with the newest event first." },
+];
+
 function Dashboard() {
   const { plants } = usePlants();
   const queue = sortedPlants(plants);
