@@ -1,6 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Pencil, Search, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  Pencil,
+  Search,
+  Trash2,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "@/components/app-shell";
 import { EmptyState } from "@/components/task-row";
 import { Button } from "@/components/ui/button";
@@ -22,7 +30,8 @@ export const Route = createFileRoute("/plants/")({
       },
       {
         name: "description",
-        content: "Search, sort, edit, and manage saved plant records.",
+        content:
+          "Search, sort, edit, and manage saved plant records.",
       },
       {
         property: "og:title",
@@ -30,7 +39,8 @@ export const Route = createFileRoute("/plants/")({
       },
       {
         property: "og:description",
-        content: "A clear collection of saved plants and watering details.",
+        content:
+          "A clear collection of saved plants and watering details.",
       },
       {
         property: "og:type",
@@ -45,12 +55,106 @@ export const Route = createFileRoute("/plants/")({
   component: PlantsPage,
 });
 
+function getUrgency(plant: Plant) {
+  const now = new Date();
+  const due = plantDateTime(plant);
+
+  const startToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  );
+
+  const startTomorrow = new Date(startToday);
+  startTomorrow.setDate(startTomorrow.getDate() + 1);
+
+  const startDayAfterTomorrow = new Date(startToday);
+  startDayAfterTomorrow.setDate(
+    startDayAfterTomorrow.getDate() + 2
+  );
+
+  if (due < startToday) {
+    return {
+      label: "Overdue",
+      icon: AlertTriangle,
+      className:
+        "bg-destructive/10 text-destructive ring-destructive/20",
+    };
+  }
+
+  if (due < startTomorrow) {
+    return {
+      label: due <= now ? "Due now" : "Today",
+      icon: Clock3,
+      className:
+        "bg-primary/10 text-primary ring-primary/20",
+    };
+  }
+
+  if (due < startDayAfterTomorrow) {
+    return {
+      label: "Tomorrow",
+      icon: CalendarDays,
+      className:
+        "bg-secondary text-secondary-foreground ring-border",
+    };
+  }
+
+  return {
+    label: "Upcoming",
+    icon: CheckCircle2,
+    className:
+      "bg-muted text-muted-foreground ring-border",
+  };
+}
+
+function getCountdown(plant: Plant, now: Date) {
+  const due = plantDateTime(plant);
+  const difference = due.getTime() - now.getTime();
+
+  if (difference <= 0) {
+    return "Watering due";
+  }
+
+  const totalMinutes = Math.floor(
+    difference / (1000 * 60)
+  );
+
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor(
+    (totalMinutes % (60 * 24)) / 60
+  );
+  const minutes = totalMinutes % 60;
+
+  if (days > 0) {
+    return `${days}d ${hours}h remaining`;
+  }
+
+  if (hours > 0) {
+    return `${hours}h ${minutes}m remaining`;
+  }
+
+  return `${minutes}m remaining`;
+}
+
 function PlantsPage() {
   const { plants, deletePlant } = usePlants();
 
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("nextAsc");
-  const [pendingDelete, setPendingDelete] = useState<Plant | null>(null);
+  const [pendingDelete, setPendingDelete] =
+    useState<Plant | null>(null);
+
+  const [now, setNow] = useState(() => new Date());
+
+  // Refresh countdown every minute.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(new Date());
+    }, 60_000);
+
+    return () => window.clearInterval(timer);
+  }, []);
 
   const shown = useMemo(() => {
     return [...plants]
@@ -60,17 +164,14 @@ function PlantsPage() {
           .includes(search.toLowerCase())
       )
       .sort((a, b) => {
-        // Plant Name A-Z
         if (sort === "nameAsc") {
           return a.name.localeCompare(b.name);
         }
 
-        // Plant Name Z-A
         if (sort === "nameDesc") {
           return b.name.localeCompare(a.name);
         }
 
-        // Next Watering - Latest First
         if (sort === "nextDesc") {
           return (
             plantDateTime(b).getTime() -
@@ -78,7 +179,6 @@ function PlantsPage() {
           );
         }
 
-        // Next Watering - Earliest First
         return (
           plantDateTime(a).getTime() -
           plantDateTime(b).getTime()
@@ -148,82 +248,118 @@ function PlantsPage() {
         />
       ) : (
         <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {shown.map((plant) => (
-            <article
-              key={plant.id}
-              className="glass-card p-5"
-            >
-              <div className="flex items-start justify-between">
-                <div className="grid size-11 place-items-center rounded-xl bg-primary/15 text-xl text-primary">
-                  ❧
-                </div>
+          {shown.map((plant) => {
+            const urgency = getUrgency(plant);
+            const UrgencyIcon = urgency.icon;
 
-                <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
-                  {statusFor(plant)}
-                </span>
-              </div>
+            return (
+              <article
+                key={plant.id}
+                className="glass-card group p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+              >
+                {/* Top section */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="grid size-12 place-items-center rounded-2xl bg-primary/15 text-2xl text-primary">
+                    🌿
+                  </div>
 
-              <h2 className="mt-4 font-display text-xl font-semibold">
-                {plant.name}
-              </h2>
-
-              <p className="text-sm text-muted-foreground">
-                {plant.type}
-              </p>
-
-              <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4 text-xs">
-                <div>
-                  <dt className="text-muted-foreground">
-                    Frequency
-                  </dt>
-
-                  <dd className="mt-1 font-medium">
-                    Every {plant.frequency} days
-                  </dd>
-                </div>
-
-                <div>
-                  <dt className="text-muted-foreground">
-                    Next watering
-                  </dt>
-
-                  <dd className="mt-1 font-medium">
-                    {formatDate(plant.nextDate)} ·{" "}
-                    {formatTime(plant.nextTime)}
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="mt-4 flex gap-2">
-                <Button
-                  asChild
-                  variant="outline"
-                  size="sm"
-                  className="flex-1 rounded-lg"
-                >
-                  <Link
-                    to="/plants/$plantId/edit"
-                    params={{ plantId: plant.id }}
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${urgency.className}`}
                   >
-                    <Pencil /> Edit
-                  </Link>
-                </Button>
+                    <UrgencyIcon className="size-3.5" />
+                    {urgency.label}
+                  </span>
+                </div>
 
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-destructive"
-                  onClick={() => setPendingDelete(plant)}
-                  aria-label={`Delete ${plant.name}`}
-                >
-                  <Trash2 />
-                </Button>
-              </div>
-            </article>
-          ))}
+                {/* Plant information */}
+                <div className="mt-4">
+                  <h2 className="font-display text-xl font-semibold">
+                    {plant.name}
+                  </h2>
+
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {plant.type}
+                  </p>
+                </div>
+
+                {/* Watering countdown */}
+                <div className="mt-4 rounded-xl bg-primary/5 p-3 ring-1 ring-primary/10">
+                  <div className="flex items-center gap-2">
+                    <Clock3 className="size-4 text-primary" />
+
+                    <span className="text-xs font-medium text-muted-foreground">
+                      Next watering
+                    </span>
+                  </div>
+
+                  <p className="mt-1 text-sm font-semibold">
+                    {getCountdown(plant, now)}
+                  </p>
+                </div>
+
+                {/* Plant details */}
+                <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4 text-xs">
+                  <div>
+                    <dt className="text-muted-foreground">
+                      Frequency
+                    </dt>
+
+                    <dd className="mt-1 font-medium">
+                      Every {plant.frequency} days
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt className="text-muted-foreground">
+                      Scheduled
+                    </dt>
+
+                    <dd className="mt-1 font-medium">
+                      {formatTime(plant.nextTime)}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="mt-3 rounded-lg bg-card/70 px-3 py-2 text-xs text-muted-foreground ring-1 ring-border">
+                  📅 {formatDate(plant.nextDate)}
+                </div>
+
+                {/* Actions */}
+                <div className="mt-4 flex gap-2">
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 rounded-lg"
+                  >
+                    <Link
+                      to="/plants/$plantId/edit"
+                      params={{ plantId: plant.id }}
+                    >
+                      <Pencil />
+                      Edit
+                    </Link>
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-destructive"
+                    onClick={() =>
+                      setPendingDelete(plant)
+                    }
+                    aria-label={`Delete ${plant.name}`}
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              </article>
+            );
+          })}
         </section>
       )}
 
+      {/* Delete confirmation */}
       {pendingDelete && (
         <div
           className="fixed inset-0 z-50 grid place-items-center bg-foreground/20 p-4 backdrop-blur-sm"
