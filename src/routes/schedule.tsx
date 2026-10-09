@@ -29,7 +29,7 @@ export const Route = createFileRoute("/schedule")({
 });
 
 function isBeforeToday(dateString: string) {
-  const [year, month, day] = dateString.split("-").map(Number);
+  const [year = 0, month = 1, day = 1] = dateString.split("-").map(Number);
 
   const date = new Date(year, month - 1, day);
   const now = new Date();
