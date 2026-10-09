@@ -1,7 +1,7 @@
 // Client for the C++ backend (backend/main.cpp). Enabled when VITE_CPP_API_URL is set.
 import type { HistoryRecord, Plant, PlantInput } from "./plants";
 
-export const CPP_API_URL = (import.meta.env.VITE_CPP_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+export const CPP_API_URL = (import.meta.env['VITE_CPP_API_URL'] as string | undefined)?.replace(/\/$/, "") ?? "";
 export const cppEnabled = CPP_API_URL !== "";
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
