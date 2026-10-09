@@ -10,16 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as PlantsRouteImport } from './routes/plants'
 import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as PlantsIndexRouteImport } from './routes/plants.index'
 import { Route as PlantsNewRouteImport } from './routes/plants.new'
+import { Route as SrcAnalyticsRouteImport } from './routes/src/analytics'
 import { Route as PlantsPlantIdEditRouteImport } from './routes/plants.$plantId.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarRoute = CalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HistoryRoute = HistoryRouteImport.update({
@@ -47,6 +54,11 @@ const PlantsNewRoute = PlantsNewRouteImport.update({
   path: '/new',
   getParentRoute: () => PlantsRoute,
 } as any)
+const SrcAnalyticsRoute = SrcAnalyticsRouteImport.update({
+  id: '/src/analytics',
+  path: '/src/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlantsPlantIdEditRoute = PlantsPlantIdEditRouteImport.update({
   id: '/$plantId/edit',
   path: '/$plantId/edit',
@@ -55,28 +67,34 @@ const PlantsPlantIdEditRoute = PlantsPlantIdEditRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/calendar': typeof CalendarRoute
   '/history': typeof HistoryRoute
   '/plants': typeof PlantsRouteWithChildren
   '/schedule': typeof ScheduleRoute
   '/plants/new': typeof PlantsNewRoute
+  '/src/analytics': typeof SrcAnalyticsRoute
   '/plants/': typeof PlantsIndexRoute
   '/plants/$plantId/edit': typeof PlantsPlantIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/calendar': typeof CalendarRoute
   '/history': typeof HistoryRoute
   '/schedule': typeof ScheduleRoute
   '/plants/new': typeof PlantsNewRoute
+  '/src/analytics': typeof SrcAnalyticsRoute
   '/plants': typeof PlantsIndexRoute
   '/plants/$plantId/edit': typeof PlantsPlantIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/calendar': typeof CalendarRoute
   '/history': typeof HistoryRoute
   '/plants': typeof PlantsRouteWithChildren
   '/schedule': typeof ScheduleRoute
   '/plants/new': typeof PlantsNewRoute
+  '/src/analytics': typeof SrcAnalyticsRoute
   '/plants/': typeof PlantsIndexRoute
   '/plants/$plantId/edit': typeof PlantsPlantIdEditRoute
 }
@@ -84,36 +102,44 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/calendar'
     | '/history'
     | '/plants'
     | '/schedule'
     | '/plants/new'
+    | '/src/analytics'
     | '/plants/'
     | '/plants/$plantId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/calendar'
     | '/history'
     | '/schedule'
     | '/plants/new'
+    | '/src/analytics'
     | '/plants'
     | '/plants/$plantId/edit'
   id:
     | '__root__'
     | '/'
+    | '/calendar'
     | '/history'
     | '/plants'
     | '/schedule'
     | '/plants/new'
+    | '/src/analytics'
     | '/plants/'
     | '/plants/$plantId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CalendarRoute: typeof CalendarRoute
   HistoryRoute: typeof HistoryRoute
   PlantsRoute: typeof PlantsRouteWithChildren
   ScheduleRoute: typeof ScheduleRoute
+  SrcAnalyticsRoute: typeof SrcAnalyticsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -123,6 +149,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendar': {
+      id: '/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof CalendarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/history': {
@@ -160,6 +193,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlantsNewRouteImport
       parentRoute: typeof PlantsRoute
     }
+    '/src/analytics': {
+      id: '/src/analytics'
+      path: '/src/analytics'
+      fullPath: '/src/analytics'
+      preLoaderRoute: typeof SrcAnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plants/$plantId/edit': {
       id: '/plants/$plantId/edit'
       path: '/$plantId/edit'
@@ -187,9 +227,11 @@ const PlantsRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CalendarRoute: CalendarRoute,
   HistoryRoute: HistoryRoute,
   PlantsRoute: PlantsRouteWithChildren,
   ScheduleRoute: ScheduleRoute,
+  SrcAnalyticsRoute: SrcAnalyticsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

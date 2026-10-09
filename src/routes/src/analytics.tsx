@@ -21,7 +21,7 @@ import {
   wateringQueue,
 } from "@/lib/plants";
 
-export const Route = createFileRoute("/analytics")({
+export const Route = createFileRoute("/src/analytics")({
   head: () => ({
     meta: [
       {
