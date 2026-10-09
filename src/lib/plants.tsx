@@ -129,38 +129,33 @@ export function PlantProvider({ children }: { children: ReactNode }) {
   const [voiceRemindersEnabled, setVoiceRemindersEnabledState] =
     useState(false);
 
+  // Reload plants + history from the C++ backend (when connected).
+  const syncFromCpp = async () => {
+    try {
+      const [p, h] = await Promise.all([cppApi.plants(), cppApi.history()]);
+      setPlants(p);
+      setHistory(h);
+    } catch (error) {
+      toast.error(`C++ backend: ${(error as Error).message}`);
+    }
+  };
+  const viaCpp = (action: Promise<unknown>) =>
+    action.then(syncFromCpp).catch((error) => toast.error((error as Error).message));
+
   useEffect(() => {
-    const savedPlants = window.localStorage.getItem(
-      "plant-timer-plants"
-    );
+    const savedPlants = window.localStorage.getItem("plant-timer-plants");
+    const savedHistory = window.localStorage.getItem("plant-timer-history");
+    const savedReminders = window.localStorage.getItem("plant-timer-reminders");
+    const savedVoice = window.localStorage.getItem("plant-timer-voice-reminders");
 
-    const savedHistory = window.localStorage.getItem(
-      "plant-timer-history"
-    );
-
-    const savedReminders = window.localStorage.getItem(
-      "plant-timer-reminders"
-    );
-
-    const savedVoice = window.localStorage.getItem(
-      "plant-timer-voice-reminders"
-    );
-
-    if (savedPlants) {
-      setPlants(JSON.parse(savedPlants) as Plant[]);
+    if (cppEnabled) {
+      void syncFromCpp();
+    } else {
+      if (savedPlants) setPlants(JSON.parse(savedPlants) as Plant[]);
+      if (savedHistory) setHistory(JSON.parse(savedHistory) as HistoryRecord[]);
     }
-
-    if (savedHistory) {
-      setHistory(JSON.parse(savedHistory) as HistoryRecord[]);
-    }
-
-    if (savedReminders === "true") {
-      setRemindersEnabled(true);
-    }
-
-    if (savedVoice === "true") {
-      setVoiceRemindersEnabledState(true);
-    }
+    if (savedReminders === "true") setRemindersEnabled(true);
+    if (savedVoice === "true") setVoiceRemindersEnabledState(true);
 
     setReady(true);
   }, []);
