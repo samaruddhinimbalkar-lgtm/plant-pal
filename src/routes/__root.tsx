@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { PlantProvider } from "@/lib/plants";
+import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -97,7 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
-  errorComponent: ({ error, reset }) => <ErrorComponent error={error} reset={reset} />,
+  errorComponent: ({ error, reset }) => <ErrorComponent error={error as Error} reset={reset} />,
 });
 
 function RootShell({ children }: { children: ReactNode }) {
@@ -120,7 +121,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <PlantProvider><AppShell><Outlet /></AppShell></PlantProvider> breaks all child routes. */}
-      <PlantProvider><AppShell><Outlet /></AppShell></PlantProvider>
+      <PlantProvider><AppShell><Outlet /></AppShell><Toaster /></PlantProvider>
     </QueryClientProvider>
   );
 }
