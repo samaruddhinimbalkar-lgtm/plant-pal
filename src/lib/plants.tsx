@@ -6,6 +6,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { toast } from "sonner";
+import { cppApi, cppEnabled } from "./cpp-api";
 
 export type Plant = {
   id: string;
@@ -305,33 +307,25 @@ export function PlantProvider({ children }: { children: ReactNode }) {
       plants,
       history,
 
-      addPlant: (plant) =>
-        setPlants((current) => [
-          ...current,
-          {
-            ...plant,
-            id: crypto.randomUUID(),
-          },
-        ]),
+      addPlant: (plant) => {
+        if (cppEnabled) return void viaCpp(cppApi.add(plant));
+        setPlants((current) => [...current, { ...plant, id: crypto.randomUUID() }]);
+      },
 
-      updatePlant: (id, plant) =>
-        setPlants((current) =>
-          current.map((item) =>
-            item.id === id
-              ? {
-                  ...plant,
-                  id,
-                }
-              : item
-          )
-        ),
+      updatePlant: (id, plant) => {
+        if (cppEnabled) return void viaCpp(cppApi.update(id, plant));
+        setPlants((current) => current.map((item) => (item.id === id ? { ...plant, id } : item)));
+      },
 
-      deletePlant: (id) =>
-        setPlants((current) =>
-          current.filter((item) => item.id !== id)
-        ),
+      deletePlant: (id) => {
+        if (cppEnabled) return void viaCpp(cppApi.remove(id));
+        setPlants((current) => current.filter((item) => item.id !== id));
+      },
 
       markWatered: (id) => {
+        // C++ backend: updates schedule + pushes onto the C++ history stack.
+        if (cppEnabled) return void viaCpp(cppApi.water(id));
+
         const plant = plants.find((item) => item.id === id);
 
         if (!plant) return;
