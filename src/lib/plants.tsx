@@ -146,7 +146,9 @@ export function PlantProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const savedPlants = window.localStorage.getItem("plant-timer-plants");
-    const savedHistory = window.localStorage.getItem("plant-timer-history");
+    // Clear old saved watering history once this updated file is deployed.
+    // Plant and reminder storage are intentionally left untouched.
+    window.localStorage.setItem("plant-timer-history", "[]");
     const savedReminders = window.localStorage.getItem("plant-timer-reminders");
     const savedVoice = window.localStorage.getItem("plant-timer-voice-reminders");
 
@@ -154,7 +156,7 @@ export function PlantProvider({ children }: { children: ReactNode }) {
       void syncFromCpp();
     } else {
       if (savedPlants) setPlants(JSON.parse(savedPlants) as Plant[]);
-      if (savedHistory) setHistory(JSON.parse(savedHistory) as HistoryRecord[]);
+      setHistory([]);
     }
     if (savedReminders === "true") setRemindersEnabled(true);
     if (savedVoice === "true") setVoiceRemindersEnabledState(true);
